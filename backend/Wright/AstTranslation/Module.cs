@@ -1,5 +1,5 @@
 using Wright.AstTranslation.Interfaces;
-using Wright.AstTranslation.Services;
+using Wright.AstTranslation.Factories;
 using Wright.Shared.Interfaces;
 
 namespace Wright.AstTranslation;

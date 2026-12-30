@@ -1,20 +1,22 @@
 using Wright.AstTranslation.Interfaces;
 using Wright.AstTranslation.Translators;
-using Wright.AstTranslation.Translators.Cpp;
 
-namespace Wright.AstTranslation.Services;
+namespace Wright.AstTranslation.Factories;
 
 public class LanguageAstTranslatorFactory : IAstTranslatorFactory<string>
 {
-    private readonly Dictionary<string, IAstTranslator> _translators = [];
+    private readonly IServiceProvider _services;
+
+    public LanguageAstTranslatorFactory(IServiceProvider services)
+    {
+        _services = services;
+    }
+
     public IAstTranslator Create(string language)
     {
-        IAstTranslator translator;
-        if (_translators.TryGetValue(language, out translator))
-        {
-            return translator;
-        }
+        ArgumentNullException.ThrowIfNull(language);
 
-        throw new KeyNotFoundException("Language is not supported");
+        return _services.GetKeyedService<DynamicAstTranslator>(language.ToUpperInvariant())
+            ?? throw new KeyNotFoundException($"Language '{language}' is not supported");
     }
 }

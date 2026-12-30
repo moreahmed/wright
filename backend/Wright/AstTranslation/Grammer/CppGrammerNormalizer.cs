@@ -22,7 +22,7 @@ public sealed class CppGrammerNormalizer : LookupGrammerNormalizer
 
         foreach (var value in values)
         {
-            _itable.Add(value, []);
+            _itable.TryAdd(value, []);
         }
 
         foreach (var key in _table.Keys)
