@@ -1,10 +1,10 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import { ElementStore } from '$lib/whiteboard/renderer/ElementStore.svelte';
-	import Whiteboard from '$lib/whiteboard/renderer/Whiteboard.svelte';
+	import { ElementStore } from '$lib/renderer/ElementStore.svelte';
+	import Whiteboard from '$lib/renderer/Renderer.svelte';
 
 	const store = new ElementStore({
-		getWhiteboardElements: async () => []
+		getElements: async () => []
 	});
 </script>
 

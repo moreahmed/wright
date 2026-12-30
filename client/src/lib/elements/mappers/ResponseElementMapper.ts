@@ -1,6 +1,6 @@
-import type { ElementResponse } from '$lib/whiteboard/editor/ElementResponse';
-import type { RenderElementOptions } from '$lib/whiteboard/renderer/RenderElement';
-import type RenderElement from '$lib/whiteboard/renderer/RenderElement';
+import type { ElementResponse } from '$lib/elements/ElementResponse';
+import type { RenderElementOptions } from '$lib/renderer/RenderElement';
+import type RenderElement from '$lib/renderer/RenderElement';
 import type IElementMapper from '../interfaces/IElementMapper';
 
 export default abstract class ResponseElementMapper<

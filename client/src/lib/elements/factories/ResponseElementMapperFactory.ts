@@ -1,6 +1,6 @@
 import type IElementMapper from '../interfaces/IElementMapper';
 import type IElementMapperFactory from '../interfaces/IElementMapperFactory';
-import type { ElementResponse } from '../../editor/ElementResponse';
+import type { ElementResponse } from '$lib/elements/ElementResponse';
 
 export default class ResponseElementMapperFactory implements IElementMapperFactory<ElementResponse> {
 	private mappers = new Map<string, IElementMapper<ElementResponse>>();

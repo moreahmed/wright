@@ -1,9 +1,9 @@
 <script lang="ts">
-	import ElementComponentFactory from '$lib/whiteboard/renderer/ElementComponentFactory.svelte';
-	import { ElementStore } from '$lib/whiteboard/renderer/ElementStore.svelte';
-	import RenderElement from '$lib/whiteboard/renderer/RenderElement';
+	import ElementComponentFactory from '$lib/renderer/ElementComponentFactory.svelte';
+	import { ElementStore } from '$lib/renderer/ElementStore.svelte';
+	import RenderElement from '$lib/renderer/RenderElement';
 	import FakeNote from './FakeNote.svelte';
-	import Whiteboard from '$lib/whiteboard/renderer/Whiteboard.svelte';
+	import Whiteboard from '$lib/renderer/Renderer.svelte';
 
 	class FakeNoteElement extends RenderElement {
 		readonly type = 'note';
@@ -19,7 +19,7 @@
 	}
 
 	const store = new ElementStore({
-		getWhiteboardElements: async () => [new FakeNoteElement()]
+		getElements: async () => [new FakeNoteElement()]
 	});
 	const factory = new ElementComponentFactory({ note: FakeNote });
 </script>

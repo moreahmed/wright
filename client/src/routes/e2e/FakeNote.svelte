@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type RenderElement from '$lib/whiteboard/renderer/RenderElement';
+	import type RenderElement from '$lib/renderer/RenderElement';
 
 	let { element }: { element: RenderElement } = $props();
 </script>

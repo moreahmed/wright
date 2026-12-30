@@ -1,8 +1,7 @@
-export type ElementResponse = {
-	id: string;
+import type IElement from './interfaces/IElement';
+
+export type ElementResponse = IElement & {
 	type: string;
-	position: { x: number; y: number };
-	zIndex: number;
 	domainDrawData: unknown;
 	entity: {
 		id: string;

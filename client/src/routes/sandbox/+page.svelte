@@ -1,10 +1,8 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import Whiteboard from '$lib/whiteboard/renderer/Whiteboard.svelte';
-	import { ElementStore } from '$lib/whiteboard/renderer/ElementStore.svelte';
-	import ElementComponentFactory from '$lib/whiteboard/renderer/ElementComponentFactory.svelte';
-	import EntityCard from '$lib/sandbox/EntityCard.svelte';
-	import { toEntityElements } from '$lib/sandbox/EntityElement';
+	import Renderer from '$lib/renderer/Renderer.svelte';
+	import { ElementStore } from '$lib/renderer/ElementStore.svelte';
+	import { toEntityElements } from '$lib/elements/mappers/FileSkeletonElementMapper';
 	import { parseSource, type FileSkeleton } from '$lib/sandbox/parser';
 
 	const sample = `class Account {
@@ -27,8 +25,7 @@ public:
 	let error = $state('');
 	let result = $state<FileSkeleton | null>(null);
 	let revision = $state(0);
-	let store = $state(new ElementStore({ getWhiteboardElements: async () => [] }));
-	const factory = new ElementComponentFactory({ 'parser-entity': EntityCard });
+	let store = $state(new ElementStore({ getElements: async () => [] }));
 	const entityCount = $derived(toEntityElements(result ?? { path: '', signatures: [] }).length);
 
 	$effect(() => {
@@ -40,7 +37,7 @@ public:
 		waiting = Boolean(submittedSource.trim() && submittedLanguage.trim());
 		if (!submittedSource.trim() || !submittedLanguage.trim()) {
 			result = null;
-			store = new ElementStore({ getWhiteboardElements: async () => [] });
+			store = new ElementStore({ getElements: async () => [] });
 			return;
 		}
 		const timer = setTimeout(() => {
@@ -59,7 +56,7 @@ public:
 			const file = await parseSource(submittedSource, submittedLanguage, signal);
 			if (signal.aborted) return;
 			const elements = toEntityElements(file);
-			store = new ElementStore({ getWhiteboardElements: async () => elements });
+			store = new ElementStore({ getElements: async () => elements });
 			result = file;
 		} catch (cause) {
 			if (signal.aborted) return;
@@ -170,7 +167,7 @@ public:
 				<button class="ui-button" onclick={() => (revision += 1)}>Reset view</button>
 			</div>
 			<div class="board">
-				{#key revision}<Whiteboard {store} {factory} contained />{/key}
+				{#key revision}<Renderer {store} contained />{/key}
 				{#if !result || entityCount === 0}
 					<div class="empty-state">
 						<span class="ui-badge-accent"

@@ -1,10 +1,10 @@
 import type { AxiosInstance } from 'axios';
-import type RenderElement from '../renderer/RenderElement';
-import type { IEditorService } from './interfaces/IEditorService';
-import type { ElementResponse } from './ElementResponse';
-import type IElementMapperFactory from '../elements/interfaces/IElementMapperFactory';
+import type RenderElement from '$lib/renderer/RenderElement';
+import type { IElementSource } from '$lib/renderer/IElementSource';
+import type { ElementResponse } from '$lib/elements/ElementResponse';
+import type IElementMapperFactory from '$lib/elements/interfaces/IElementMapperFactory';
 
-export default class EditorService implements IEditorService {
+export default class EditorService implements IElementSource {
 	private api: AxiosInstance;
 	private mapperFactory: IElementMapperFactory<ElementResponse>;
 
@@ -13,7 +13,7 @@ export default class EditorService implements IEditorService {
 		this.mapperFactory = mapperFactory;
 	}
 
-	async getWhiteboardElements(): Promise<RenderElement[]> {
+	async getElements(): Promise<RenderElement[]> {
 		const response = await this.api.get<ElementResponse[]>('editor/elements');
 		return response.data.map((e: ElementResponse) => {
 			const mapper = this.mapperFactory.createMapper(e.type);

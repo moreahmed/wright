@@ -1,12 +1,10 @@
-export type ElementPosition = { x: number; y: number };
+import type IElement from '$lib/elements/interfaces/IElement';
 
-export type RenderElementOptions = {
-	id: string;
-	position: ElementPosition;
-	zIndex: number;
-};
+export type ElementPosition = IElement['position'];
 
-export default abstract class RenderElement {
+export type RenderElementOptions = IElement;
+
+export default abstract class RenderElement implements IElement {
 	abstract readonly type: string;
 
 	readonly id: string;
