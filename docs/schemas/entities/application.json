@@ -1,0 +1,10 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ApplicationEntity",
+  "allOf": [
+    {
+      "$ref": "entity.json"
+    }
+  ],
+  "description": "Application or file container. Adds no properties to Entity."
+}

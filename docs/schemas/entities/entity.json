@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Entity",
+  "type": "object",
+  "description": "Shared properties of the abstract Entity model. There is no serialized type discriminator. Navigation properties use the base Entity type and may form cycles; these models are not returned directly by the parse endpoint.",
+  "required": [
+    "name"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Generated when the entity is created."
+    },
+    "name": {
+      "type": "string"
+    },
+    "parentId": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "uuid"
+    },
+    "parent": {
+      "anyOf": [
+        {
+          "$ref": "entity.json"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "children": {
+      "type": "array",
+      "items": {
+        "$ref": "entity.json"
+      },
+      "default": []
+    }
+  }
+}

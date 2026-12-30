@@ -1,4 +1,7 @@
 {
-    "name": "string",
-    "connections": "component.schema []"
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ApplicationEntity (legacy schema path)",
+  "$ref": "application.json",
+  "deprecated": true,
+  "description": "Compatibility alias. The backend has ApplicationEntity and no ComponentEntity model."
 }

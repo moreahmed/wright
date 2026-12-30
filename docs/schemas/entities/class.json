@@ -1,9 +1,22 @@
 {
-    "name": "string",
-    "modifiers": "string []",
-    "superclasses": "class.schema []",
-    "constructors": "method.schema []",
-    "fields": "field.schema []",
-    "methods": "method.schema []",
-    "component": "component.schema"
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ClassEntity",
+  "allOf": [
+    {
+      "$ref": "entity.json"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "attributes": {
+          "type": "array",
+          "items": {
+            "$ref": "field.json"
+          },
+          "default": []
+        }
+      }
+    }
+  ],
+  "description": "Class attributes are stored in attributes. Methods and nested entities are represented through children. No superclass, constructor, modifier, or component property is stored."
 }

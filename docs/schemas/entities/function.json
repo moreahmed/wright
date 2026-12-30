@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "FunctionEntity",
+  "allOf": [
+    {
+      "$ref": "entity.json"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "parameters": {
+          "type": "array",
+          "items": {
+            "$ref": "parameter.json"
+          },
+          "default": []
+        }
+      }
+    }
+  ],
+  "description": "Function or method entity. The current model does not store a return type or modifiers."
+}

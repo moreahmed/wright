@@ -50,6 +50,8 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
+app.UseCors();
+
 app.MapGet("/health", () =>
 {
     return "Wright is healthy";

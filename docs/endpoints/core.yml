@@ -1,46 +1,341 @@
-openapi: '3.0.3'
+openapi: 3.0.3
 info:
-  title: Core Service API
+  title: Wright Backend API
   version: '1.0'
+  description: Current HTTP endpoints. Entity schemas describe the domain model; the code parse endpoint returns
+    FileSkeleton DTOs. The MCP transport at /api/mcp is documented separately in manifest.md.
 servers:
-  - url: http://localhost:5000/api
+- url: http://localhost:5160
+  description: HTTP launch profile
+- url: https://localhost:7240
+  description: HTTPS launch profile
+tags:
+- name: Code anatomy
+- name: Health
+- name: GitHub development
 paths:
-  /editor/elements/{whiteboardId}:
-    get:
-      summary: Get all elements
+  /anatomy/file/parse:
+    post:
+      tags:
+      - Code anatomy
+      operationId: ParseSourceCode
+      summary: Parse raw source into a file skeleton
+      description: 'Reads the request body as UTF-8 source, selects the registered language translator, and maps
+        entities to signatures. CPP is currently registered; language matching is case-insensitive and surrounding
+        whitespace is trimmed. Translation is limited to implemented node translators: the C++ function translator
+        remains unimplemented. Nothing is persisted.'
+      parameters:
+      - name: language
+        in: query
+        required: true
+        description: Registered language key, currently CPP.
+        schema:
+          type: string
+          minLength: 1
+        example: CPP
+      requestBody:
+        required: true
+        description: Raw source text, not a JSON object or a JSON-encoded string.
+        content:
+          text/plain:
+            schema:
+              type: string
+            example: class Example { int count; };
       responses:
         '200':
-          description: OK
+          description: Parsed file skeleton. Valid code with no recognized declarations returns an empty signatures
+            array.
           content:
             application/json:
               schema:
-                type: array
-                items:
-                  type: object
-                  properties:
-                    id:
-                      type: string
-                    type:
-                      type: string
-                    position:
-                      type: object
-                      properties:
-                        x:
-                          type: number
-                        y:
-                          type: number
-                    zIndex:
-                      type: number
-                    domain-draw-data:
-                      type: object
-                    entity:
-                      type: object
-                      properties:
-                        id:
-                          type: string
-                        type:
-                          type: string
-                        metadata:
-                          type: object
-                    
-
+                $ref: '#/components/schemas/FileSkeleton'
+              example:
+                path: ''
+                signatures:
+                - name: Example
+                  type: class
+                  datatype: ''
+                  modifiers: []
+                  internals:
+                  - name: count
+                    type: field
+                    datatype: int
+                    modifiers: []
+                    internals: []
+                    symbolPath:
+                    - Example
+                    - count
+                    canReadCode: false
+                  symbolPath:
+                  - Example
+                  canReadCode: false
+        '400':
+          description: Missing or unsupported language, blank source, or syntax errors. Controller errors use {error};
+            automatic query validation uses ValidationProblemDetails.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                error: Source code contains syntax errors.
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ValidationProblemDetails'
+        '500':
+          description: Parser or translator failure. Error bodies depend on ASP.NET Core environment and exception
+            handling.
+  /health:
+    get:
+      tags:
+      - Health
+      operationId: HealthCheck
+      summary: Check backend availability
+      responses:
+        '200':
+          description: Backend is running.
+          content:
+            text/plain:
+              schema:
+                type: string
+              example: Wright is healthy
+  /api/dev/github/{installationId}:
+    get:
+      tags:
+      - GitHub development
+      operationId: CreateGitHubInstallationToken
+      summary: Create a GitHub installation access token
+      description: Development helper registered by GitHubIngestionModule in all environments. Requires configured
+        GitHub app credentials and makes a GitHub API request. No endpoint authorization is configured in the current
+        code.
+      parameters:
+      - name: installationId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        '200':
+          description: GitHub installation token.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InstallationTokenResponse'
+        '400':
+          description: Installation ID cannot be bound to a 64-bit integer.
+        '500':
+          description: Credential, token generation, or upstream GitHub request failure.
+components:
+  schemas:
+    FileSkeleton:
+      type: object
+      required:
+      - path
+      properties:
+        path:
+          type: string
+          description: Empty for raw source because the request supplies no file path.
+        signatures:
+          type: array
+          items:
+            $ref: '#/components/schemas/SignatureSkeleton'
+          default: []
+    SignatureSkeleton:
+      type: object
+      required:
+      - name
+      - type
+      - datatype
+      properties:
+        name:
+          type: string
+        type:
+          type: string
+          enum:
+          - app
+          - class
+          - function
+          - relation
+          - unknown
+          - field
+          - parameter
+        datatype:
+          type: string
+          description: Field or parameter type; empty for entities because declaration and return types are not
+            stored.
+        modifiers:
+          type: array
+          items:
+            type: string
+          default: []
+          description: Currently empty.
+        internals:
+          type: array
+          items:
+            $ref: '#/components/schemas/SignatureSkeleton'
+          default: []
+        symbolPath:
+          type: array
+          items:
+            type: string
+          default: []
+          description: Ancestor names followed by the symbol name; excludes application containers and namespace
+            nodes.
+        canReadCode:
+          type: boolean
+          default: false
+          description: Currently false; source implementations are not stored.
+    ErrorResponse:
+      type: object
+      required:
+      - error
+      properties:
+        error:
+          type: string
+    ValidationProblemDetails:
+      type: object
+      properties:
+        type:
+          type: string
+          nullable: true
+        title:
+          type: string
+          nullable: true
+        status:
+          type: integer
+          format: int32
+          nullable: true
+        detail:
+          type: string
+          nullable: true
+        instance:
+          type: string
+          nullable: true
+        errors:
+          type: object
+          additionalProperties:
+            type: array
+            items:
+              type: string
+    InstallationTokenResponse:
+      type: object
+      required:
+      - token
+      - expires_at
+      properties:
+        token:
+          type: string
+        expires_at:
+          type: string
+          format: date-time
+        permissions:
+          type: object
+          nullable: true
+          additionalProperties:
+            type: string
+    Entity:
+      title: Entity
+      type: object
+      description: Shared properties of the abstract Entity model. There is no serialized type discriminator. Navigation
+        properties use the base Entity type and may form cycles; these models are not returned directly by the parse
+        endpoint.
+      required:
+      - name
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Generated when the entity is created.
+        name:
+          type: string
+        parentId:
+          type: string
+          format: uuid
+          nullable: true
+        parent:
+          nullable: true
+          allOf:
+          - $ref: '#/components/schemas/Entity'
+        children:
+          type: array
+          items:
+            $ref: '#/components/schemas/Entity'
+          default: []
+    ApplicationEntity:
+      title: ApplicationEntity
+      allOf:
+      - $ref: '#/components/schemas/Entity'
+      description: Application or file container. Adds no properties to Entity.
+    AttributeField:
+      title: AttributeField
+      type: object
+      required:
+      - name
+      - type
+      properties:
+        name:
+          type: string
+        type:
+          type: string
+      description: Class attribute value object; it has no Entity ID, modifiers, or default value.
+    FunctionParameter:
+      title: FunctionParameter
+      type: object
+      required:
+      - name
+      - type
+      properties:
+        name:
+          type: string
+        type:
+          type: string
+    ClassEntity:
+      title: ClassEntity
+      allOf:
+      - $ref: '#/components/schemas/Entity'
+      - type: object
+        properties:
+          attributes:
+            type: array
+            items:
+              $ref: '#/components/schemas/AttributeField'
+            default: []
+      description: Class attributes are stored in attributes. Methods and nested entities are represented through
+        children. No superclass, constructor, modifier, or component property is stored.
+    FunctionEntity:
+      title: FunctionEntity
+      allOf:
+      - $ref: '#/components/schemas/Entity'
+      - type: object
+        properties:
+          parameters:
+            type: array
+            items:
+              $ref: '#/components/schemas/FunctionParameter'
+            default: []
+      description: Function or method entity. The current model does not store a return type or modifiers.
+    RelationEntity:
+      title: RelationEntity
+      allOf:
+      - $ref: '#/components/schemas/Entity'
+      - type: object
+        properties:
+          targetId:
+            type: string
+            format: uuid
+          sourceId:
+            type: string
+            format: uuid
+          target:
+            nullable: true
+            allOf:
+            - $ref: '#/components/schemas/Entity'
+          source:
+            nullable: true
+            allOf:
+            - $ref: '#/components/schemas/Entity'
+          type:
+            type: integer
+            enum:
+            - 0
+            description: RelationTypes.Uses = 0. Enums use numeric JSON serialization.

@@ -9,9 +9,11 @@
 
 	let {
 		store,
+		contained = false,
 		factory = new ElementComponentFactory()
 	}: {
 		store: IRenderStore;
+		contained?: boolean;
 		factory?: ElementComponentFactory;
 	} = $props();
 
@@ -82,6 +84,7 @@
 
 <div
 	class="viewport"
+	class:contained
 	class:panning={dragStart}
 	data-testid="whiteboard"
 	role="application"
@@ -119,6 +122,10 @@
 		touch-action: none;
 		user-select: none;
 		outline: none;
+	}
+
+	.viewport.contained {
+		position: absolute;
 	}
 
 	.canvas {

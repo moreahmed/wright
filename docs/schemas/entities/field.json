@@ -1,6 +1,18 @@
 {
-    "name": "string",
-    "modifiers": "string []",
-    "type": "string",
-    "defaultValue": "string"
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AttributeField",
+  "type": "object",
+  "required": [
+    "name",
+    "type"
+  ],
+  "properties": {
+    "name": {
+      "type": "string"
+    },
+    "type": {
+      "type": "string"
+    }
+  },
+  "description": "Class attribute value object; it has no Entity ID, modifiers, or default value."
 }

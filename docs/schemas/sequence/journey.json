@@ -1,14 +1,47 @@
 {
-    "name": "string",
-    "description": "string?",
-    "steps": [
-        {
-            "invoker": "entity.schema",
-            "source": "entity.schema",
-            "protocol": "enum",
-            "arguments": "string []",
-            "result": "entity.schema",
-            "isAsync": "boolean"
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Journey (design proposal)",
+  "deprecated": true,
+  "description": "Proposed sequence model only. There is no Journey entity or sequence endpoint in the backend.",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string"
+    },
+    "description": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "steps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "invoker": {
+            "$ref": "../entities/entity.json"
+          },
+          "source": {
+            "$ref": "../entities/entity.json"
+          },
+          "protocol": {
+            "type": "string"
+          },
+          "arguments": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "result": {
+            "$ref": "../entities/entity.json"
+          },
+          "isAsync": {
+            "type": "boolean"
+          }
         }
-    ]
+      }
+    }
+  }
 }

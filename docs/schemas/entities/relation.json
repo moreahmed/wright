@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RelationEntity",
+  "allOf": [
+    {
+      "$ref": "entity.json"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "targetId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "sourceId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "target": {
+          "anyOf": [
+            {
+              "$ref": "entity.json"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "source": {
+          "anyOf": [
+            {
+              "$ref": "entity.json"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "type": {
+          "type": "integer",
+          "enum": [
+            0
+          ],
+          "description": "RelationTypes.Uses = 0. Enums use numeric JSON serialization."
+        }
+      }
+    }
+  ]
+}

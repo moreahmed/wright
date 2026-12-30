@@ -1,6 +1,7 @@
 {
-    "name": "string",
-    "modifiers": "string []",
-    "returnTypes": "string []",
-    "parameters": "field.schema []"
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "FunctionEntity (legacy schema path)",
+  "$ref": "function.json",
+  "deprecated": true,
+  "description": "Compatibility alias. Methods are represented by FunctionEntity."
 }
