@@ -2,6 +2,7 @@ using TreeSitter;
 using Wright.AstTranslation.Grammer;
 using Wright.AstTranslation.Interfaces;
 using Wright.Entities;
+using Wright.Entities.Features.Application;
 using Wright.Shared.Enums;
 
 namespace Wright.AstTranslation.Translators;
@@ -22,27 +23,29 @@ public class DynamicAstTranslator : IAstTranslator
 
     public Entity? Translate(Node tree)
     {
-        Entity? root = null;
-        Stack<(Node Node, Entity? Parent)> nodes = new();
-        nodes.Push((tree, null));
+        ArgumentNullException.ThrowIfNull(tree);
+
+        var root = new ApplicationEntity { Name = string.Empty };
+        Stack<(Node Node, Entity Parent)> nodes = new();
+        nodes.Push((tree, root));
 
         while (nodes.Count > 0)
         {
             var (node, parent) = nodes.Pop();
 
             var nodeType = _grammerNormalizer.TryNormalize(node.Type);
-            if (nodeType is null)
+            Entity? entity = null;
+            if (nodeType is not null)
             {
-                continue;
+                var translator = _translationFactory.Create((IdentifierType)nodeType);
+                entity = translator?.Translate(node);
             }
-
-            var translator = _translationFactory.Create((IdentifierType)nodeType);
-            var entity = translator?.Translate(node);
 
             if (entity is not null)
             {
-                if (parent is null) root ??= entity;
-                else parent.Children.Add(entity);
+                parent.Children.Add(entity);
+                entity.Parent = parent;
+                entity.ParentId = parent.Id;
             }
 
             var childParent = entity ?? parent;
