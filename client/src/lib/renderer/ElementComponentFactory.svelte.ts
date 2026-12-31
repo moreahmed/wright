@@ -1,5 +1,6 @@
 import type { Component } from 'svelte';
 import ClassCard from '$lib/elements/class/ClassCard.svelte';
+import FunctionCard from '$lib/elements/function/FunctionCard.svelte';
 import type RenderElement from './RenderElement';
 
 export type ElementComponent = Component<{ element: RenderElement }>;
@@ -10,6 +11,7 @@ export default class ElementComponentFactory {
 	constructor(components: Record<string, ElementComponent> = {}) {
 		this.components = {
 			class: ClassCard,
+			function: FunctionCard,
 			...components
 		};
 	}

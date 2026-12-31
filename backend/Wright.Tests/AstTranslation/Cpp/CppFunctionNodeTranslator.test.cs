@@ -7,6 +7,25 @@ namespace Wright.Tests.AstTranslation.Cpp;
 public class CppFunctionNodeTranslatorTest
 {
     [Theory]
+    [InlineData("void run() {}", "void")]
+    [InlineData("int total() { return 0; }", "int")]
+    [InlineData("const char* name() { return nullptr; }", "const char*")]
+    [InlineData("int& value() { static int n; return n; }", "int&")]
+    [InlineData("auto total() -> double { return 0; }", "double")]
+    [InlineData("Example::Example() {}", null)]
+    [InlineData("Example::~Example() {}", null)]
+    public void TranslatePreservesReturnType(string source, string? returnType)
+    {
+        using Parser parser = new(new Language("CPP"));
+        using var tree = parser.Parse(source);
+
+        var entity = Assert.IsType<FunctionEntity>(
+            new CppFunctionNodeTranslator().Translate(tree!.RootNode.FirstChild!));
+
+        Assert.Equal(returnType, entity.ReturnType);
+    }
+
+    [Theory]
     [InlineData("void example() {}", "example")]
     [InlineData("void example(void) {}", "example")]
     [InlineData("int* example() { return nullptr; }", "example")]

@@ -30,6 +30,7 @@ public class LanguageAstTranslatorFactoryTest
         var normalizer = scope.ServiceProvider.GetRequiredService<CppGrammerNormalizer>();
         Assert.Equal(IdentifierType.CLASS, normalizer.TryNormalize("class_specifier"));
         Assert.Equal(IdentifierType.CLASS, normalizer.TryNormalize("struct_specifier"));
+        Assert.Equal(IdentifierType.FUNCTION, normalizer.TryNormalize("function_definition"));
     }
 
     [Fact]

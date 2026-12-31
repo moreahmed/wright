@@ -20,7 +20,7 @@ public class CppFunctionNodeTranslator : IAstTranslator
         Node? declarator = tree.GetChildForField("declarator");
         while (declarator is not null && declarator.Type != "function_declarator")
         {
-            declarator = declarator.GetChildForField("declarator");
+            declarator = declarator.GetChildForField("declarator") ?? declarator.NamedChildren.FirstOrDefault();
         }
 
         string? name = declarator?.GetChildForField("declarator")?.Text;
@@ -33,6 +33,7 @@ public class CppFunctionNodeTranslator : IAstTranslator
         return new FunctionEntity
         {
             Name = name,
+            ReturnType = FunctionReturnTypeReader.Read(tree),
             Parameters = parameters?.NamedChildren
                 .Where(parameter => parameter.Type is "parameter_declaration" or "optional_parameter_declaration")
                 .Where(parameter => parameter.GetChildForField("declarator") is not null ||

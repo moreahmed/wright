@@ -9,6 +9,63 @@ namespace Wright.Tests.CodeAnatomy;
 public class CodeAnatomyServiceTest
 {
     [Fact]
+    public void ParseCppSourcePreservesClassMethodsAndTheirParameters()
+    {
+        using var provider = CreateProvider();
+        using var scope = provider.CreateScope();
+        var service = scope.ServiceProvider.GetRequiredService<ICodeAnatomyService>();
+
+        var file = service.ParseSourceCode("""
+            class Account {
+                int balance;
+            public:
+                void deposit(int amount) { balance += amount; }
+                int total() const { return balance; }
+            };
+            int main() { return 0; }
+            """, "CPP");
+
+        Assert.Collection(file.Signatures,
+            account =>
+            {
+                Assert.Equal("Account", account.Name);
+                Assert.Equal("class", account.Type);
+                Assert.Collection(account.Internals,
+                    field =>
+                    {
+                        Assert.Equal("balance", field.Name);
+                        Assert.Equal("field", field.Type);
+                    },
+                    method =>
+                    {
+                        Assert.Equal("deposit", method.Name);
+                        Assert.Equal("void", method.Datatype);
+                        Assert.Equal("function", method.Type);
+                        Assert.Equal(["Account", "deposit"], method.SymbolPath);
+                        var parameter = Assert.Single(method.Internals);
+                        Assert.Equal("amount", parameter.Name);
+                        Assert.Equal("parameter", parameter.Type);
+                        Assert.Equal("int", parameter.Datatype);
+                        Assert.Equal(["Account", "deposit", "amount"], parameter.SymbolPath);
+                    },
+                    method =>
+                    {
+                        Assert.Equal("total", method.Name);
+                        Assert.Equal("int", method.Datatype);
+                        Assert.Equal("function", method.Type);
+                        Assert.Empty(method.Internals);
+                    });
+            },
+            function =>
+            {
+                Assert.Equal("main", function.Name);
+                Assert.Equal("int", function.Datatype);
+                Assert.Equal("function", function.Type);
+                Assert.Equal(["main"], function.SymbolPath);
+            });
+    }
+
+    [Fact]
     public void ParseSourceCodeWithoutHttpContextThenReturnSkeleton()
     {
         using var provider = CreateProvider();

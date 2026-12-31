@@ -9,5 +9,6 @@ public class FunctionEntityDbConfig : IDbConfig<FunctionEntity>
     public void Configure(EntityTypeBuilder<FunctionEntity> builder)
     {
         builder.ToTable("Functions");
+        builder.Property(function => function.ReturnType).IsRequired(false);
     }
 }

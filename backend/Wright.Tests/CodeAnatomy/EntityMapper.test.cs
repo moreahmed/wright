@@ -9,6 +9,17 @@ namespace Wright.Tests.CodeAnatomy;
 
 public class EntityMapperTest
 {
+    [Theory]
+    [InlineData("Money", "Money")]
+    [InlineData("void", "void")]
+    [InlineData(null, "")]
+    public void ToSignatureSkeletonMapsFunctionReturnTypeToDatatype(string? returnType, string expected)
+    {
+        var entity = new FunctionEntity { Name = "Calculate", ReturnType = returnType };
+
+        Assert.Equal(expected, EntityMapper.ToSignatureSkeleton(entity).Datatype);
+    }
+
     [Fact]
     public void ToFileSkeletonWhenNestedThenPreserveHierarchyWithoutParentLinks()
     {

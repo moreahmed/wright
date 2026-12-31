@@ -10,7 +10,7 @@ public sealed class CppGrammerNormalizer : LookupGrammerNormalizer
             ["class_specifier"] = IdentifierType.CLASS,
             ["struct_specifier"] = IdentifierType.CLASS,
             ["union_specifier"] = IdentifierType.CLASS,
-            ["function_defintion"] = IdentifierType.FUNCTION,
+            ["function_definition"] = IdentifierType.FUNCTION,
             ["lambda_expression"] = IdentifierType.FUNCTION,
         };
 

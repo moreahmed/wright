@@ -2,10 +2,35 @@ import { page } from 'vitest/browser';
 import { afterEach, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-svelte';
 import Sandbox from '../../routes/sandbox/+page.svelte';
+import type { FileSkeleton } from '$lib/anatomy/types';
 
 afterEach(() => vi.unstubAllGlobals());
 
-function file(name: string) {
+it('renders methods inside their class and free functions in their own cards', async () => {
+	const skeleton = file('Account');
+	const method = {
+		...skeleton.signatures[0],
+		name: 'deposit',
+		type: 'function',
+		datatype: 'void'
+	};
+	skeleton.signatures[0].internals = [method];
+	skeleton.signatures.push({ ...method, name: 'main' });
+	vi.stubGlobal(
+		'fetch',
+		vi.fn(async () => Response.json(skeleton))
+	);
+	render(Sandbox);
+	const owner = page.getByRole('article', { name: 'class Account' });
+	await expect.element(owner).toBeVisible();
+	await expect.element(owner.getByText('deposit()', { exact: true })).toBeVisible();
+	await expect
+		.element(page.getByRole('article', { name: 'function deposit' }))
+		.not.toBeInTheDocument();
+	await expect.element(page.getByRole('article', { name: 'function main' })).toBeVisible();
+});
+
+function file(name: string): FileSkeleton {
 	return {
 		path: '',
 		signatures: [

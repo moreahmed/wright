@@ -55,8 +55,7 @@ public class EntityMapper
         {
             Name = entity.Name,
             Type = type.ToIdentifierTypeString(),
-            // Entities do not currently store declaration or return types.
-            Datatype = string.Empty,
+            Datatype = entity is FunctionEntity function ? function.ReturnType ?? string.Empty : string.Empty,
             SymbolPath = symbolPath
         };
 

@@ -2,13 +2,14 @@
 	import type RenderElement from '$lib/renderer/RenderElement';
 	import type { ClassElement } from './ClassElement';
 	import type { Signature } from '$lib/anatomy/types';
+	import FunctionRow from '../function/FunctionRow.svelte';
 
 	let { element }: { element: RenderElement } = $props();
 	const entity = $derived(element as ClassElement);
 	const isMethod = (member: Signature) =>
 		['function', 'method', 'constructor', 'destructor'].includes(member.type);
 	const attributes = $derived(entity.signature.internals.filter((member) => !isMethod(member)));
-	const methods = $derived(entity.signature.internals.filter(isMethod));
+	const methods = $derived(entity.methods);
 
 	function visibility(member: Signature): { symbol: string; label: string } {
 		if (member.modifiers.includes('private')) return { symbol: '?', label: 'Private' };
@@ -68,7 +69,15 @@
 	<section aria-label="Methods">
 		<h3>Methods <span class="count">{methods.length}</span></h3>
 		{#if methods.length}
-			<ul class="member-list">{@render members(methods)}</ul>
+			<ul class="member-list">
+				{#each methods as method (method.id)}
+					{@const access = visibility(method.signature)}
+					<li class="member">
+						<span class="visibility" aria-label={access.label}>{access.symbol}</span>
+						<FunctionRow element={method} />
+					</li>
+				{/each}
+			</ul>
 		{:else}
 			<p class="empty">No methods</p>
 		{/if}

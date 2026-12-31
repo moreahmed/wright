@@ -75,6 +75,7 @@ public class CTranslator : IAstTranslator
         return new FunctionEntity
         {
             Name = name,
+            ReturnType = FunctionReturnTypeReader.Read(node),
             Parameters = parameters?.NamedChildren
                 .Where(parameter => parameter.Type == "parameter_declaration")
                 .Where(parameter => !IsVoidParameter(parameter))

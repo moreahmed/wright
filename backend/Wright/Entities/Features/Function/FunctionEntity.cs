@@ -3,6 +3,8 @@ namespace Wright.Entities.Features.Function;
 public class FunctionEntity : Entity
 {
     public List<FunctionParameter> Parameters { get; set; } = [];
+    public string? ReturnType { get; set; }
+
     public override EntityDiff Compare(Entity other)
     {
         if (other is not FunctionEntity entity) return new EntityDiff { IsDifferent = false, Mismatches = ["Not a FunctionEntity"] };
@@ -10,6 +12,9 @@ public class FunctionEntity : Entity
         if (Parameters.Count != entity.Parameters.Count) return new EntityDiff { IsDifferent = true, Mismatches = ["Parameter count mismatch"] };
 
         var mismatches = new List<string>();
+
+        if (ReturnType != entity.ReturnType)
+            mismatches.Add("Return type mismatch");
 
         for (int i = 0; i < Parameters.Count; i++)
         {
